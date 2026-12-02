@@ -3,19 +3,24 @@ name: Publish jpan-gap on /TR
 on:
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   publish-TR:
-    name: Submit Japanese Gap Analysis to Echidna
+    name: Build and publish Japanese Gap Analysis
     runs-on: ubuntu-latest
-    env:
-      ECHIDNA_TOKEN: ${{ secrets.TR_TOKEN_JPAN_GAP }}
     steps:
-      - name: Submit publication request
+      - uses: actions/checkout@v6
+      - name: Resolve shared scripts for the local ReSpec build
         run: |
-          curl --fail-with-body --silent --show-error \
-            --data-urlencode 'url=https://w3c.github.io/jlreq/gap-analysis/echidna-jpan-gap' \
-            --data-urlencode 'decision=https://lists.w3.org/Archives/Public/www-international/2016AprJun/0046.html' \
-            --data-urlencode "token=$ECHIDNA_TOKEN" \
-            https://labs.w3.org/echidna/api/request
+          sed -i 's|src="../../i18n-activity/|src="https://w3c.github.io/i18n-activity/|g' gap-analysis/index.html
+      - uses: w3c/spec-prod@v2
+        with:
+          TOOLCHAIN: respec
+          SOURCE: gap-analysis/index.html
+          W3C_ECHIDNA_TOKEN: ${{ secrets.TR_TOKEN_JPAN_GAP }}
+          W3C_WG_DECISION_URL: https://lists.w3.org/Archives/Public/www-international/2016AprJun/0046.html
+          W3C_BUILD_OVERRIDE: |
+            specStatus: DNOTE
+            shortName: jpan-gap
