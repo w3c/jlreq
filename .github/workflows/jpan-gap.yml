@@ -1,0 +1,21 @@
+name: Publish jpan-gap on /TR
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish-TR:
+    name: Submit Japanese Gap Analysis to Echidna
+    runs-on: ubuntu-latest
+    env:
+      ECHIDNA_TOKEN: ${{ secrets.TR_TOKEN_JPAN_GAP }}
+    steps:
+      - name: Submit publication request
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --data-urlencode 'url=https://w3c.github.io/jlreq/gap-analysis/echidna-jpan-gap' \
+            --data-urlencode 'decision=https://lists.w3.org/Archives/Public/www-international/2016AprJun/0046.html' \
+            --data-urlencode "token=$ECHIDNA_TOKEN" \
+            https://labs.w3.org/echidna/api/request
